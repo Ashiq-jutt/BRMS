@@ -1,0 +1,24 @@
+{
+  "name": "bricks",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/web",
+    "apps/mobile",
+    "apps/backend"
+  ],
+  "scripts": {
+    "dev:web": "yarn workspace @bricks/web dev",
+    "dev:backend": "yarn workspace @bricks/backend dev",
+    "dev:mobile": "yarn workspace @bricks/mobile start",
+    "build:web": "yarn workspace @bricks/web build",
+    "build:backend": "yarn workspace @bricks/backend build",
+    "lint": "yarn workspaces run lint",
+    "typecheck": "yarn workspaces run typecheck"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0"
+  },
+  "packageManager": "yarn@1.22.22"
+}

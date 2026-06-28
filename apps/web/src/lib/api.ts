@@ -1,0 +1,38 @@
+import axios from 'axios';
+import { useAuthStore } from '@/store/auth.store';
+
+export const api = axios.create({
+  baseURL: import.meta.env.VITE_API_URL || '/api/v1',
+  headers: { 'Content-Type': 'application/json' },
+});
+
+api.interceptors.request.use((config) => {
+  const token = useAuthStore.getState().token;
+  if (token) config.headers.Authorization = `Bearer ${token}`;
+  return config;
+});
+
+api.interceptors.response.use(
+  (res) => res,
+  async (error) => {
+    const original = error.config;
+    if (error.response?.status === 401 && !original._retry) {
+      original._retry = true;
+      const { refreshToken, setAuth, logout } = useAuthStore.getState();
+      if (refreshToken) {
+        try {
+          const { data } = await axios.post(
+            `${import.meta.env.VITE_API_URL || '/api/v1'}/auth/refresh`,
+            { refreshToken },
+          );
+          setAuth(useAuthStore.getState().user!, data.data);
+          original.headers.Authorization = `Bearer ${data.data.accessToken}`;
+          return api(original);
+        } catch {
+          logout();
+        }
+      }
+    }
+    return Promise.reject(error);
+  },
+);
